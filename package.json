@@ -1,0 +1,11 @@
+{
+  "type": "module",
+  "dependencies": {
+    "@langchain/core": "^1.2.1",
+    "@langchain/openai": "^1.5.3",
+    "@langchain/openrouter": "^0.4.3",
+    "dotenv": "^17.4.2",
+    "langchain": "^1.5.2",
+    "zod": "^4.4.3"
+  }
+}
