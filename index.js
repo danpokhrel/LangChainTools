@@ -93,8 +93,37 @@ const getWeather = tool(
     }
 );
 
-const tools = { FahrenheitToCelsius, getWeather, weatherComfortScore };
-const modelWithTools = model.bindTools([FahrenheitToCelsius, getWeather, weatherComfortScore]);
+const geocodeCity = tool(
+    async ({ city }, config) => {
+        console.log(`[tool called] geocodeCity(${city})`);
+        if (config?.writer) config.writer(`🌍 Geocoding "${city}"...\n`);
+
+        const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(city)}&format=json&limit=1`;
+        const res = await fetch(url, {
+            headers: { 'User-Agent': 'educational project' },
+        });
+        const data = await res.json();
+
+        if (!data || data.length === 0) {
+            return `No coordinates found for "${city}".`;
+        }
+
+        const { lat, lon, display_name } = data[0];
+        if (config?.writer) config.writer(`✅ Found ${display_name}.\n`);
+
+        return `Latitude: ${lat}, Longitude: ${lon} (${display_name})`;
+    },
+    {
+        name: 'geocodeCity',
+        description: 'Finds the latitude and longitude of a city or place by name using the Nominatim (OpenStreetMap) geocoding API.',
+        schema: z.object({
+            city: z.string().describe('Name of the city or place to geocode'),
+        }),
+    }
+);
+
+const tools = { FahrenheitToCelsius, getWeather, weatherComfortScore, geocodeCity };
+const modelWithTools = model.bindTools([FahrenheitToCelsius, getWeather, weatherComfortScore, geocodeCity]);
 
 // --- Send a message that should trigger the tool ---
 const messages = [new HumanMessage('Find the CA city near the Bay Area that has the most comfortable weather.')];
